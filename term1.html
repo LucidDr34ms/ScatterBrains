@@ -1,0 +1,925 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="Assets/Logo.png" />
+  <title>ScatterBrains - Term 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --forest: #142235;
+      --cream: #F6F8FB;
+      --lime: #CDBDFF;
+      --sage: #E7EEF6;
+      --sage-dark: #D5E1EE;
+      --ink: #18212b;
+      --muted: #5e6b7a;
+      --line: #D9E3EE;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #F7F8FF;
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(196, 181, 253, 0.35), transparent 28%),
+        radial-gradient(circle at 90% 20%, rgba(147, 197, 253, 0.35), transparent 24%),
+        radial-gradient(#dbe7fb 1.2px, transparent 1.2px);
+      background-size: auto, auto, 24px 24px;
+      color: var(--ink);
+      margin: 0;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    body.page-ready { opacity: 1; }
+    body.page-leaving { opacity: 0; }
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s ease; will-change: opacity, transform; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      body { opacity: 1; transition: none; }
+      body.page-leaving { opacity: 1; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .hero-card, .member-card, .sage-card, .nav-link, .nav-active { transition: none !important; }
+    }
+    .eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+      color: #6d78a3; display: flex; align-items: center; gap: 14px;
+    }
+    .eyebrow::before { content: attr(data-num); color: #7c86b3; }
+    .section-divider { height: 1px; background: var(--line); width: 100%; }
+    .nav-link {
+      font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.78); text-decoration: none;
+      padding: 10px 4px; transition: color 0.25s ease, opacity 0.25s ease;
+    }
+    .nav-link:hover { color: #ffffff; }
+    .nav-active {
+      background: #CDBDFF; color: #142235 !important; padding: 10px 20px; border-radius: 8px;
+      font-weight: 700; transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .nav-active:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(205, 189, 255, 0.35); }
+    .sage-card {
+      background: #EDF1FF; border-radius: 12px; padding: 32px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .sage-card:hover { transform: translateY(-3px) rotate(0.3deg); box-shadow: 0 12px 0 rgba(20,34,53,0.05); }
+    .member-card {
+      background: #ffffff; border: 1px solid #d7def8; border-radius: 12px; padding: 24px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .member-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(20, 34, 53, 0.06); border-color: #c9d8ea; }
+    .pill { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+    .pill-lime { background: #b9d7ff; color: #1f3557; }
+    .pill-sage { background: #ecebff; color: #5a5fa3; border: 1px solid #d7d7fb; }
+    .pill-gray { background: #eef2ff; color: #5b6b93; border: 1px solid #dbe3fb; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .btn-soft {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.2); color: #F7F6FF; text-decoration: none; font-size: 14px; font-weight: 700;
+      transition: background-color 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.08);
+    }
+    .btn-soft:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.34); transform: translateY(-2px) rotate(-1deg); }
+    .btn-outline {
+      padding: 10px 18px; border-radius: 999px; border: 2px solid #d7def8; color: #142235; text-decoration: none;
+      font-size: 14px; font-weight: 700; background: #fff; transition: all 0.25s ease; display: inline-block;
+      box-shadow: 0 4px 0 rgba(20,34,53,0.05);
+    }
+    .btn-outline:hover { transform: translateY(-2px) rotate(-1deg); box-shadow: 0 7px 0 rgba(20,34,53,0.06); border-color: #b9c7ff; }
+    .btn-solid {
+      padding: 10px 18px; border-radius: 999px; text-decoration: none; font-size: 14px; font-weight: 800;
+      background: #CDBDFF; color: #142235; border: 2px solid #CDBDFF; transition: all 0.25s ease; display: inline-block;
+      box-shadow: 0 4px 0 rgba(20,34,53,0.08);
+    }
+    .btn-solid:hover { transform: translateY(-2px) rotate(-1deg); box-shadow: 0 7px 0 rgba(20,34,53,0.08); }
+
+    .site-topbar{
+      position: sticky; top: 0; z-index: 60;
+      background: #ffffff;
+      border-bottom: 1px solid #dfe6f3;
+      box-shadow: 0 2px 10px rgba(20,34,53,0.04);
+    }
+    .topbar-inner{
+      max-width: 1120px; margin: 0 auto; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand-link{ text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+    .brand-logo{
+      width: 36px; height: 36px; border-radius: 12px; object-fit: cover; display: block;
+      border: 2px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.08);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.08);
+    }
+    .brand-name{ color:#22314f; font-size:22px; font-weight:800; letter-spacing:-0.02em; }
+    .topbar-tag{ display:none !important; }
+    .menu-btn{
+      position: fixed; left: 16px; top: 50%; transform: translateY(-50%);
+      width: 56px; padding: 14px 10px; border-radius: 16px;
+      border: 1px solid #d7e2f5;
+      background: #ffffff;
+      color: #3d5a99;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      box-shadow: 0 6px 18px rgba(20,34,53,0.08);
+      z-index: 71;
+      font: inherit;
+    }
+    .menu-btn:hover{ transform: translateY(calc(-50% - 1px)); box-shadow: 0 10px 22px rgba(20,34,53,0.12); background:#f8faff; }
+    .menu-btn-label{
+      font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+      writing-mode: vertical-rl; transform: rotate(180deg);
+      line-height: 1; color: #5c6f95;
+    }
+    .menu-backdrop{
+      position: fixed; inset: 0; background: rgba(20,34,53,0.22);
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 65;
+    }
+    .menu-backdrop.open{ opacity: 1; pointer-events: auto; }
+    .side-menu{
+      position: fixed; top: 50%; left: 86px;
+      width: 270px; padding: 16px 14px 14px 14px;
+      background: linear-gradient(180deg, rgba(251,249,255,0.98) 0%, rgba(239,245,255,0.98) 100%);
+      border: 2px solid #d7def8; border-radius: 28px;
+      box-shadow: 0 18px 36px rgba(20,34,53,0.2);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      z-index: 70;
+      transform: translate(-18px, -50%) scale(0.96) rotate(-2deg);
+      opacity: 0; pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+    }
+    .side-menu::before{
+      content: ""; position: absolute; top: 50%; left: -10px;
+      width: 18px; height: 18px; background: #f7f5ff;
+      border-left: 2px solid #d7def8; border-bottom: 2px solid #d7def8;
+      transform: translateY(-50%) rotate(45deg);
+    }
+    .side-menu.open{ transform: translate(0, -50%) scale(1) rotate(0deg); opacity: 1; pointer-events: auto; }
+    .side-menu-head{ margin: 2px 4px 12px 4px; padding: 10px 12px; border-radius: 16px; background: #eef1ff; border: 1px dashed #cfd8fb; }
+    .side-menu-label{ margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #6d78a3; }
+    .side-menu-note{ margin: 4px 0 0 0; font-size: 13px; color: #5f6d93; font-weight: 600; }
+    .menu-card{ display: flex; align-items: center; gap: 12px; text-decoration: none; background: #ffffff; border: 2px solid #d7def8; border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 5px 0 rgba(20,34,53,0.05); transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease; }
+    .menu-card:last-child{ margin-bottom: 0; }
+    .menu-card:hover{ transform: translateY(-2px) rotate(-1deg); box-shadow: 0 8px 0 rgba(20,34,53,0.06); border-color: #b9c7ff; }
+    .menu-card.active{ background: linear-gradient(180deg, #f0edff 0%, #eaf2ff 100%); border-color: #c9c6ff; }
+    .menu-card-icon{ width: 38px; height: 38px; border-radius: 13px; flex: 0 0 38px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #dbe7ff 0%, #e7dcff 100%); color: #425c96; font-size: 13px; font-weight: 800; border: 1px solid #d5def8; }
+    .menu-card.active .menu-card-icon{ background: linear-gradient(135deg, #cfd9ff 0%, #dccfff 100%); color: #314d86; }
+    .menu-card-title{ display:block; font-size: 15px; font-weight: 800; color: #1f3557; margin-bottom: 2px; }
+    .menu-card-sub{ display:block; font-size: 12px; color: #66729a; font-weight: 600; }
+    @media (max-width: 720px){
+      .topbar-tag{ display:none !important; }
+      .menu-btn{ top: auto; bottom: 96px; left: 12px; transform: none; width: 52px; padding: 12px 8px; }
+      .menu-btn:hover{ transform: translateY(-2px); }
+      .side-menu{ left: 74px; top: auto; bottom: 96px; width: min(270px, calc(100vw - 96px)); transform: translate(-10px, 8px) scale(0.96); }
+      .side-menu.open{ transform: translate(0, 0) scale(1) rotate(0deg); }
+      .side-menu::before{ top: auto; bottom: 28px; transform: rotate(45deg); }
+    }
+    .idea-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; margin-top: 28px; }
+    .idea-card { background:#fff; border:2px solid #d7def8; border-radius:20px; padding:24px; box-shadow:0 6px 0 rgba(20,34,53,0.04); }
+    .idea-num { margin:0 0 10px 0; font-size:12px; font-weight:800; letter-spacing:0.14em; color:#6d78a3; }
+    .idea-card h3 { margin:0 0 10px 0; font-size:20px; line-height:1.2; color:#142235; letter-spacing:-0.01em; }
+    .idea-card p { margin:0; font-size:14px; line-height:1.75; color:#5f6d93; }
+    .stat-card { background:#EDF1FF; border:2px dashed #c9d3ff; border-radius:24px; padding:24px 28px; display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin-top:28px; box-shadow:0 8px 0 rgba(20,34,53,0.04); }
+    .stat-big { margin:0; font-size:42px; line-height:1; font-weight:800; letter-spacing:-0.03em; color:#142235; }
+    .stat-label { margin:8px 0 0 0; font-size:11px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; color:#6a74a8; }
+    .stat-desc { margin:0; font-size:15px; line-height:1.8; color:#596891; max-width:520px; }
+    .survey-card { background:#fff; border:2px solid #d7def8; border-radius:22px; padding:24px; margin-top:18px; display:grid; grid-template-columns: minmax(0,1fr) minmax(220px, 340px); gap:24px; align-items:center; box-shadow:0 6px 0 rgba(20,34,53,0.04); }
+    .survey-q { margin:0 0 10px 0; font-size:11px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:#6d78a3; }
+    .survey-card h3 { margin:0 0 10px 0; font-size:24px; line-height:1.2; color:#142235; letter-spacing:-0.02em; }
+    .survey-card p { margin:0; font-size:15px; line-height:1.8; color:#5f6d93; }
+    .chart-placeholder { width:100%; aspect-ratio:16/9; min-height:180px; border-radius:16px; background:linear-gradient(180deg,#F6F8FF 0%, #EEF2FF 100%); border:2px dashed #cfd8fb; color:#6d78a3; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; font-size:13px; font-weight:700; line-height:1.6; }
+    .chart-placeholder.square { aspect-ratio:1/1; min-height:140px; max-width:180px; margin-left:auto; }
+    .conclusion-banner { background:#EDF1FF; border:2px dashed #c9d3ff; border-radius:24px; padding:28px; display:grid; grid-template-columns:minmax(0,1fr) 180px; gap:24px; align-items:center; margin-top:28px; box-shadow:0 8px 0 rgba(20,34,53,0.04); }
+    .conclusion-banner .mini-eyebrow { margin:0 0 10px 0; font-size:11px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; color:#6a74a8; }
+    .conclusion-banner h3 { margin:0 0 12px 0; font-size:30px; line-height:1.15; color:#142235; letter-spacing:-0.02em; }
+    .conclusion-banner p { margin:0 0 12px 0; font-size:15px; line-height:1.8; color:#596891; }
+    .conclusion-banner p:last-child { margin-bottom:0; }
+    @media (max-width: 900px){ .idea-grid{ grid-template-columns:1fr; } .survey-card,.conclusion-banner{ grid-template-columns:1fr; } .chart-placeholder.square{ max-width:220px; margin-left:0; } }
+
+
+
+
+/* Music player */
+    #audio-container{
+      position: fixed;
+      bottom: 1.2rem;
+      right: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      z-index: 120;
+      padding: 12px;
+      width: min(330px, calc(100vw - 2rem));
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(43, 60, 100, 0.94) 0%, rgba(74, 79, 140, 0.94) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(255,255,255,0.18);
+      box-shadow: 0 14px 30px rgba(20, 34, 53, 0.28);
+      color: #F7F6FF;
+    }
+    .music-top{ display: flex; align-items: center; gap: 10px; }
+    .music-disc{
+      width: 44px; height: 44px; border-radius: 14px; flex: 0 0 44px;
+      display:flex; align-items:center; justify-content:center;
+      background: linear-gradient(135deg, #d7cbff 0%, #9ec5ff 100%);
+      color: #2f3f73; font-size: 18px; font-weight: 800;
+      border: 2px solid rgba(255,255,255,0.25);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.08);
+    }
+    .music-disc.playing{ animation: rotating 4s linear infinite; }
+    .music-label-wrap{ min-width: 0; flex: 1; }
+    .music-kicker{ margin:0; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(247,246,255,0.72); }
+    .music-now{ margin:2px 0 0 0; font-size: 13px; font-weight: 700; color: #F7F6FF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .audio-icon-wrapper{
+      width: 3rem; height: 3rem; font-size: 1.1rem;
+      cursor: pointer; color: #F7F6FF;
+      background: linear-gradient(135deg, #7c8ee0 0%, #a792ee 100%);
+      border: 2px solid rgba(255,255,255,0.28);
+      border-radius: 14px;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.12);
+      display: inline-flex; justify-content: center; align-items: center;
+      line-height: 0; transition: transform 0.2s ease, box-shadow 0.2s ease;
+      flex: 0 0 auto;
+    }
+    .audio-icon-wrapper:hover{ transform: translateY(-2px); box-shadow: 0 7px 0 rgba(0,0,0,0.12); }
+    .music-controls{ display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; }
+    .music-volume-label{ font-size: 11px; font-weight: 800; color: rgba(247,246,255,0.82); letter-spacing: 0.03em; user-select: none; }
+    .music-volume{ width: 100%; accent-color: #D7CBFF; cursor: pointer; }
+    .music-picker{ display: flex; flex-wrap: wrap; gap: 8px; }
+    .music-pick{
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #F7F6FF;
+      border-radius: 999px;
+      padding: 7px 10px;
+      font: inherit; font-size: 11px; font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .music-pick:hover{ transform: translateY(-1px); background: rgba(255,255,255,0.14); }
+    .music-pick.active{ background: #D7CBFF; color: #2f3f73; border-color: #D7CBFF; }
+    .music-note{ margin: 0; font-size: 11px; color: rgba(247,246,255,0.68); line-height: 1.5; }
+    @media (max-width: 720px){
+      #audio-container{ right: 0.8rem; bottom: 0.9rem; width: min(300px, calc(100vw - 1.6rem)); }
+    }
+    @keyframes rotating { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  
+    /* Paper theme (wrinkled/crumpled) */
+    body {
+      background-color: #fbf7ef !important;
+      background-image: linear-gradient(180deg, #fcf8f1 0%, #f6efe3 100%) !important;
+      color: #2a2a24;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.22;
+      background-image:
+        linear-gradient(112deg, transparent 0 34%, rgba(122, 98, 74, 0.03) 34.6%, rgba(255,255,255,0.36) 35.2%, transparent 36% 68%, rgba(122,98,74,0.02) 68.5%, rgba(255,255,255,0.26) 69.1%, transparent 70% 100%),
+        linear-gradient(24deg, transparent 0 24%, rgba(122, 98, 74, 0.016) 24.6%, rgba(255,255,255,0.2) 25.2%, transparent 26% 100%),
+        radial-gradient(rgba(110, 90, 70, 0.09) 0.45px, transparent 0.55px),
+        radial-gradient(rgba(110, 90, 70, 0.05) 0.35px, transparent 0.45px),
+        repeating-linear-gradient(0deg, rgba(120,100,80,0.008) 0 1px, transparent 1px 28px);
+      background-size: auto, auto, 18px 18px, 13px 13px, auto;
+      background-position: 0 0, 0 0, 0 0, 7px 6px, 0 0;
+      mix-blend-mode: multiply;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.14;
+      background-image:
+        radial-gradient(ellipse 700px 260px at 18% 22%, rgba(120, 96, 72, 0.04), transparent 72%),
+        radial-gradient(ellipse 520px 220px at 78% 74%, rgba(120, 96, 72, 0.035), transparent 74%),
+        radial-gradient(ellipse 420px 180px at 62% 18%, rgba(255,255,255,0.4), transparent 72%),
+        radial-gradient(ellipse 120% 100% at 50% 50%, transparent 58%, rgba(96,76,56,0.07) 100%);
+    }
+    body > * { position: relative; z-index: 2; }
+    main, footer, .site-topbar, .menu-btn, .side-menu, #audio-container, .menu-backdrop { position: relative; }
+    .menu-btn { z-index: 71; position: fixed; }
+    .menu-backdrop { z-index: 65; position: fixed; }
+    .side-menu { z-index: 70; position: fixed; }
+    #audio-container { z-index: 120; position: fixed; }
+    .site-topbar { z-index: 60; position: sticky; }
+    .hero-card, .sage-card, .member-card, .clip-card, .idea-card, .survey-card, .stat-card, .conclusion-banner, .side-menu {
+      background-color: #fcfaf6;
+      background-image:
+        linear-gradient(180deg, rgba(255,255,255,0.86), rgba(248,243,233,0.92)),
+        radial-gradient(rgba(110,90,70,0.05) 0.4px, transparent 0.5px);
+      background-size: auto, 14px 14px;
+      box-shadow: 0 6px 0 rgba(62, 50, 38, 0.05), 0 10px 20px rgba(62, 50, 38, 0.04);
+    }
+    .hero-card {
+      background-color: rgba(248, 244, 236, 0.12) !important;
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(236,229,216,0.04)), repeating-linear-gradient(155deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 10px);
+      border-color: rgba(248, 242, 232, 0.30) !important;
+    }
+    .section-divider { background: linear-gradient(90deg, transparent, rgba(100,82,62,0.20), rgba(100,82,62,0.10), transparent); height: 2px; }
+    .placeholder, .chart-placeholder { background-color: #faf7f1 !important; background-image: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(244,238,228,0.84)), repeating-linear-gradient(0deg, rgba(120,100,80,0.01) 0 1px, transparent 1px 24px); }
+
+    /* Notebook cover (purple-blue sections) */
+    section[style*="#1a2d47"], section[style*="#2a1f52"] {
+      background: radial-gradient(ellipse 65% 45% at 78% 18%, rgba(255,255,255,0.14), transparent 60%), linear-gradient(145deg, #2b1d5a 0%, #4a3d93 46%, #8a78d8 100%) !important;
+      position: relative !important;
+      overflow: hidden !important;
+      border-bottom: 3px solid rgba(30, 20, 60, 0.25);
+    }
+    .site-topbar {
+      background: #ffffff !important;
+      position: sticky !important; overflow: visible !important;
+      border-bottom: 1px solid #dfe6f3 !important;
+      box-shadow: 0 2px 10px rgba(20,34,53,0.04) !important;
+      backdrop-filter: none !important;
+    }
+    body > footer {
+      background: radial-gradient(ellipse 40% 90% at 80% 20%, rgba(255,255,255,0.10), transparent 65%), linear-gradient(90deg, #2a225d 0%, #5a4aa3 100%) !important;
+      position: relative !important; overflow: hidden;
+    }
+    .site-topbar::before, .site-topbar::after { content: none !important; display: none !important; }
+    body > footer::before, section[style*="#1a2d47"]::before, section[style*="#2a1f52"]::before {
+      content: "";
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(8,6,22,0.36) 0px, rgba(8,6,22,0.16) 14px, rgba(255,255,255,0.16) 18px, rgba(255,255,255,0.05) 24px, rgba(0,0,0,0.0) 36px),
+        radial-gradient(circle 2px at 26px 24px, rgba(255,240,200,0.45) 98%, transparent 100%),
+        radial-gradient(circle 2px at 26px 64px, rgba(255,240,200,0.45) 98%, transparent 100%),
+        radial-gradient(circle 2px at 26px 104px, rgba(255,240,200,0.45) 98%, transparent 100%),
+        radial-gradient(circle 2px at 26px 144px, rgba(255,240,200,0.45) 98%, transparent 100%),
+        radial-gradient(circle 2px at 26px 184px, rgba(255,240,200,0.45) 98%, transparent 100%),
+        radial-gradient(circle 2px at 26px 224px, rgba(255,240,200,0.45) 98%, transparent 100%),
+        radial-gradient(circle 2px at 26px 264px, rgba(255,240,200,0.45) 98%, transparent 100%),
+        radial-gradient(circle 2px at 26px 304px, rgba(255,240,200,0.45) 98%, transparent 100%),
+        radial-gradient(circle 2px at 26px 344px, rgba(255,240,200,0.45) 98%, transparent 100%),
+        radial-gradient(circle 2px at 26px 384px, rgba(255,240,200,0.45) 98%, transparent 100%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0 1px, rgba(0,0,0,0.02) 1px 3px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.008) 0 2px, transparent 2px 7px);
+      opacity: 0.85;
+    }
+    body > footer::after, section[style*="#1a2d47"]::after, section[style*="#2a1f52"]::after {
+      content: ""; position: absolute; inset: 12px; border: 1px solid rgba(255,255,255,0.16); border-radius: 3px; pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.10), inset 0 0 40px rgba(0,0,0,0.08);
+    }
+    .site-topbar > *, body > footer > *, section[style*="#1a2d47"] > div, section[style*="#2a1f52"] > div { position: relative; z-index: 2; }
+    .menu-btn { background: #ffffff !important; border-color: #d7e2f5 !important; color: #3d5a99 !important; box-shadow: 0 6px 18px rgba(20,34,53,0.08) !important; }
+    .menu-btn:hover { box-shadow: 0 10px 22px rgba(20,34,53,0.12) !important; background:#f8faff !important; transform: translateY(calc(-50% - 1px)); }
+
+    /* Music player post-it */
+    #audio-container{ bottom: 2.8rem !important; background: #fff59a !important; background-image:none !important; color:#4a3d16 !important; border:none !important; border-radius:0 !important; box-shadow: 2px 3px 10px rgba(72,56,20,0.16) !important; transform: rotate(-1.5deg); transform-origin: bottom right; overflow: visible; }
+    #audio-container::before{ content:""; position:absolute; top:-8px; left:24px; width:74px; height:18px; background: rgba(255,255,255,0.42); border:none; transform: rotate(-2deg); border-radius:0; pointer-events:none; }
+    #audio-container::after{ content:""; position:absolute; right:0; bottom:0; width:24px; height:24px; background: linear-gradient(135deg, transparent 0 50%, rgba(228,198,74,0.75) 50% 100%); pointer-events:none; opacity:0.9; }
+    #musicDisc{ background:#ffe86a !important; color:#5a4310 !important; border:none !important; border-radius:0 !important; box-shadow:none !important; }
+    .music-kicker{ color: rgba(74,61,22,0.72) !important; }
+    .music-now{ color:#4a3d16 !important; }
+    .music-volume-label{ color: rgba(74,61,22,0.82) !important; }
+    .music-note{ color: rgba(74,61,22,0.74) !important; }
+    .audio-icon-wrapper{ background:#ffe26d !important; color:#4a3d16 !important; border:1px solid rgba(74,61,22,0.18) !important; border-radius:0 !important; box-shadow:none !important; }
+    .music-pick{ background: rgba(255,255,255,0.25) !important; color:#4a3d16 !important; border:1px solid rgba(74,61,22,0.16) !important; border-radius:0 !important; box-shadow:none !important; }
+    .music-pick:hover{ background: rgba(255,255,255,0.45) !important; }
+    .music-pick.active{ background:#fff0a8 !important; color:#3f320f !important; border-color: rgba(74,61,22,0.28) !important; }
+    .music-volume{ accent-color:#c8911c; }
+    @media (max-width: 720px){
+      body::before { opacity: 0.16; }
+      body::after { opacity: 0.10; }
+      #audio-container{ bottom: 2rem !important; transform: rotate(-1deg); width: min(300px, calc(100vw - 1.6rem)); }
+      #audio-container::before{ left: 20px; width: 70px; }
+    }
+
+    /* Header-inspired palette (from Assets/Header.png sampling) */
+    :root {
+      --bg: #f4f7ff;
+      --ink: #24324d;
+      --muted: #68779f;
+      --lavender: #dfe7ff;
+      --lavender-2: #c9d8ff;
+      --sky: #b9d1ff;
+      --periwinkle: #7f9cf0;
+      --cover-deep: #516ec8;
+      --grass: #7bb35a;
+      --paper: #fbfcff;
+      --line: #d7e1fb;
+    }
+    body { background-color: #f6f8ff !important; background-image: linear-gradient(180deg, #f8faff 0%, #eef3ff 100%) !important; color: var(--ink); }
+    .site-topbar { background: #ffffff !important; border-bottom: 1px solid #dfe6f3 !important; box-shadow: 0 2px 10px rgba(20,34,53,0.04) !important; }
+    .brand-name { color: #22314f !important; }
+    .topbar-tag { display: none !important; }
+    .topbar-inner { align-items: center; min-height: 64px; }
+    body > footer {
+      background:
+        radial-gradient(ellipse 40% 90% at 80% 20%, rgba(255,255,255,0.14), transparent 65%),
+        linear-gradient(90deg, #526abf 0%, #7692de 100%) !important;
+    }
+    section[style*="#1a2d47"], section[style*="#2a1f52"], section[style*="#2b1d5a"] {
+      background:
+        radial-gradient(ellipse 70% 50% at 78% 18%, rgba(255,255,255,0.20), transparent 60%),
+        radial-gradient(ellipse 30% 25% at 18% 78%, rgba(123,179,90,0.10), transparent 70%),
+        linear-gradient(145deg, #4f69bf 0%, #738fe0 46%, #b7ceff 100%) !important;
+    }
+    .menu-btn { background: #ffffff !important; border-color: #d7e2f5 !important; color: #3d5a99 !important; }
+    .pill { background: #e8efff; color: #5a72b8; border-color: #cfdcff; }
+    .btn-solid { background: #edf2ff; color: #2a3d66; border-color: #edf2ff; }
+    .btn-solid:hover { background: #ffffff; color: #24365f; }
+    .section-divider { background: linear-gradient(90deg, transparent, rgba(111,138,224,0.28), rgba(123,179,90,0.18), transparent) !important; }
+    .placeholder, .chart-placeholder { border-color: #ced9f8 !important; }
+    .brand-name { color: #22314f !important; }
+    .menu-link.active { border-color: #cdd9ff; background: #f2f6ff; }
+    .menu-link.active .menu-link-num { background: #e7efff; color: #5a73be; }
+    .menu-kicker { color: #6f86c8; }
+    .hero-card, .sage-card, .member-card, .clip-card, .idea-card, .survey-card, .stat-card, .conclusion-banner, .side-menu {
+      border-color: #dbe5fb;
+    }
+
+
+    /* nav clean fix */
+    .site-topbar { background:#ffffff !important; border-bottom:1px solid #dfe6f3 !important; box-shadow:0 2px 10px rgba(20,34,53,0.04) !important; overflow:visible !important; }
+    .site-topbar::before, .site-topbar::after { content:none !important; display:none !important; }
+    .brand-name { color:#22314f !important; }
+    .topbar-tag { display:none !important; }
+    @media (max-width: 720px){
+      .menu-btn:hover { transform: translateY(-2px) !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header / Side Nav -->
+  <header class="site-topbar">
+    <div class="topbar-inner">
+      <a href="home.html" data-transition class="brand-link">
+        <img src="Assets/Logo.png" alt="ScatterBrains logo" class="brand-logo" />
+        <span class="brand-name">ScatterBrains</span>
+      </a>
+</div>
+  </header>
+
+  <button class="menu-btn" onclick="toggleMobileNav()" aria-label="Toggle menu" aria-expanded="false" aria-controls="sideMenu">
+    <svg id="menuIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+    <span class="menu-btn-label">menu</span>
+  </button>
+
+  <nav id="sideMenu" class="side-menu" aria-hidden="true">
+    <div class="side-menu-head">
+      <p class="side-menu-label">Pick a page</p>
+      <p class="side-menu-note">where to next?</p>
+    </div>
+    <a href="home.html" data-transition class="menu-card">
+      <span class="menu-card-icon">H</span>
+      <span class="menu-card-text">
+        <span class="menu-card-title">Home</span>
+        <span class="menu-card-sub">The main hangout</span>
+      </span>
+    </a>
+    <a href="term1.html" data-transition class="menu-card active">
+      <span class="menu-card-icon">T1</span>
+      <span class="menu-card-text">
+        <span class="menu-card-title">Term 1</span>
+        <span class="menu-card-sub">Planning stuff</span>
+      </span>
+    </a>
+    <a href="term2.html" data-transition class="menu-card">
+      <span class="menu-card-icon">T2</span>
+      <span class="menu-card-text">
+        <span class="menu-card-title">Term 2</span>
+        <span class="menu-card-sub">Stream recap</span>
+      </span>
+    </a>
+  </nav>
+  <div id="menuBackdrop" class="menu-backdrop" onclick="toggleMobileNav()" aria-hidden="true"></div>
+
+  <!-- Hero -->
+    <section style="background: linear-gradient(145deg, #2b1d5a 0%, #4a3d93 46%, #8a78d8 100%); color: #ffffff; overflow: hidden; position: relative;">
+
+
+
+
+
+
+
+
+
+
+    <div style="max-width: 900px; margin: 0 auto; padding: 72px 24px 64px 24px;">
+      <div class="reveal" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+        <p style="margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: #CDBDFF; display: flex; align-items: center; gap: 12px;">
+          <span style="width: 28px; height: 1px; background: #CDBDFF; display: inline-block;"></span>
+          Term 1
+        </p>
+      </div>
+
+      <h1 class="hero-title reveal reveal-delay-1" style="margin: 0; font-size: 62px; line-height: 0.98; font-weight: 800; letter-spacing: -0.04em; color: #F7F6FF; max-width: 760px;">
+        Planning &amp; Audience Research
+      </h1>
+
+      <p class="reveal reveal-delay-2" style="margin: 28px 0 0 0; font-size: 18px; line-height: 1.75; color: rgba(243, 244, 255, 0.78); max-width: 640px;">
+        The behind-the-scenes planning, audience research, and the final content plan.
+      </p>
+
+      <div class="reveal reveal-delay-3" style="margin-top: 34px; display: flex; gap: 12px; flex-wrap: wrap;">
+        <a href="home.html" data-transition class="btn-soft">&larr; Back to Home</a>
+        <span style="display: inline-flex; align-items: center; padding: 10px 16px; border-radius: 8px; background: rgba(143,203,255,0.12); color: #CDBDFF; font-size: 13px; font-weight: 700; letter-spacing: 0.02em;">ScatterBrains</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main style="background: transparent;">
+    <div style="max-width: 900px; margin: 0 auto; padding: 0 24px;">
+
+      <!-- 01 / OVERVIEW -->
+      <section style="padding: 56px 0;">
+        <p class="eyebrow reveal" data-num="01 /" style="margin: 0 0 28px 0;">Overview</p>
+        <div class="reveal reveal-delay-1" style="max-width: 700px;">
+          <h2 style="margin: 0 0 18px 0; font-size: 38px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: #142235; text-wrap: balance;">Making a plan.</h2>
+          <p style="margin: 0; font-size: 17px; line-height: 1.85; color: #5f6d93;">Before going live, we had to figure out what ScatterBrains even was. We tossed around ideas, checked what people might actually watch, and cooked up a format that felt fun and not boring.</p>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- 02 / HIGHLIGHTS -->
+      <section style="padding: 56px 0;">
+        <p class="eyebrow reveal" data-num="02 /" style="margin: 0 0 28px 0;">Highlights</p>
+        <div class="reveal reveal-delay-1" style="max-width: 700px; margin-bottom: 28px;">
+          <h2 style="margin: 0 0 14px 0; font-size: 38px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: #142235; text-wrap: balance;">From "uhh what do we do" to "okay wait this works."</h2>
+          <p style="margin: 0; font-size: 16px; line-height: 1.85; color: #66729a;">We used planning time to figure out what fit our group best and how to make it fun without making it feel like homework.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="sage-card reveal reveal-delay-2">
+            <p style="margin: 0 0 10px 0; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #6a74a8;">Focus</p>
+            <h3 style="margin: 0 0 10px 0; font-size: 20px; font-weight: 700; color: #142235; letter-spacing: -0.01em;">What we worked on</h3>
+            <p style="margin: 0; font-size: 15px; line-height: 1.8; color: #596891;">We brainstormed, did some audience research, changed our minds a few times, and landed on something that actually felt like us.</p>
+          </div>
+          <div class="member-card reveal reveal-delay-3">
+            <p style="margin: 0 0 10px 0; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #6a74a8;">Takeaway</p>
+            <h3 style="margin: 0 0 10px 0; font-size: 20px; font-weight: 700; color: #142235; letter-spacing: -0.01em;">What we learned</h3>
+            <p style="margin: 0; font-size: 15px; line-height: 1.8; color: #5f6d93;">Good content starts with knowing your audience and what you want them to remember after the stream ends.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- 03 / CONTENT IDEAS -->
+      <section style="padding: 56px 0;">
+        <p class="eyebrow reveal" data-num="01 /" style="margin: 0 0 28px 0; color:#6a74a8;">Content Ideas</p>
+        <div class="reveal reveal-delay-1" style="max-width: 700px;">
+          <h2 style="margin: 0 0 12px 0; font-size: 38px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: #142235; text-wrap: balance;">The streaming content type</h2>
+          <p style="margin: 0; font-size: 16px; line-height: 1.85; color: #66729a;">The three original content ideas:</p>
+        </div>
+        <div class="idea-grid">
+          <div class="idea-card reveal reveal-delay-1">
+            <p class="idea-num">01</p>
+            <h3>Gaming</h3>
+            <p>Attracting viewers who enjoy watching gameplay.</p>
+          </div>
+          <div class="idea-card reveal reveal-delay-2">
+            <p class="idea-num">02</p>
+            <h3>Educational vlog</h3>
+            <p>Teaching viewers, though less appealing to casual audiences.</p>
+          </div>
+          <div class="idea-card reveal reveal-delay-3">
+            <p class="idea-num">03</p>
+            <h3>School issues and safety</h3>
+            <p>Raising awareness and getting faculty/staff attention.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- 04 / RESEARCH -->
+      <section style="padding: 56px 0;">
+        <p class="eyebrow reveal" data-num="02 /" style="margin: 0 0 28px 0;">Research</p>
+        <div class="reveal reveal-delay-1" style="max-width: 700px;">
+          <h2 style="margin: 0 0 12px 0; font-size: 38px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: #142235; text-wrap: balance;">Survey</h2>
+        </div>
+        <div class="stat-card reveal reveal-delay-2">
+          <div>
+            <p class="stat-big">19</p>
+            <p class="stat-label">Responses</p>
+          </div>
+          <p class="stat-desc">We asked for feedback so we could choose a stream our audience would enjoy.</p>
+        </div>
+
+        <div class="survey-card reveal reveal-delay-1">
+          <div>
+            <p class="survey-q">Question 01</p>
+            <h3>How old are you?</h3>
+            <p>Age 15 was the largest group.</p>
+          </div>
+          <img src="Assets/chart1.png" alt="Age breakdown chart" style="width:100%; aspect-ratio:16/9; min-height:180px; object-fit:contain; border-radius:16px; border:1px solid #dbe3f8; background:#fff; padding:10px; display:block;" />
+        </div>
+
+        <div class="survey-card reveal reveal-delay-2">
+          <div>
+            <p class="survey-q">Question 02</p>
+            <h3>What streaming platform do you use often?</h3>
+            <p>TikTok was the most selected platform.</p>
+          </div>
+          <img src="Assets/Chart2.png" alt="Platform usage chart" style="width:100%; aspect-ratio:16/9; min-height:180px; object-fit:contain; border-radius:16px; border:1px solid #dbe3f8; background:#fff; padding:10px; display:block;" />
+        </div>
+
+        <div class="survey-card reveal reveal-delay-3">
+          <div>
+            <p class="survey-q">Question 03</p>
+            <h3>Which of these content types do you want to see us stream?</h3>
+            <p>Gaming was the most selected option.</p>
+          </div>
+          <img src="Assets/Chart3.png" alt="Content type preference chart" style="width:100%; aspect-ratio:16/9; min-height:180px; object-fit:contain; border-radius:16px; border:1px solid #dbe3f8; background:#fff; padding:10px; display:block;" />
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- 05 / CONCLUSION -->
+      <section style="padding: 56px 0;">
+        <p class="eyebrow reveal" data-num="03 /" style="margin: 0 0 28px 0;">Conclusion</p>
+        <div class="reveal reveal-delay-1" style="max-width: 700px;">
+          <h2 style="margin: 0 0 12px 0; font-size: 38px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: #142235; text-wrap: balance;">Analysis and conclusion</h2>
+        </div>
+        <div class="conclusion-banner reveal reveal-delay-2">
+          <div>
+            <p class="mini-eyebrow">Chosen Format</p>
+            <h3>Educational gaming</h3>
+            <p>High school students preferred gaming, so the team chose educational gaming to entertain while teaching.</p>
+            <p>It gave us a way to keep the stream fun while still making room for something useful to take away.</p>
+          </div>
+          <div class="chart-placeholder square">Pie Chart Placeholder 04<br>Summary chart</div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- 06 / EXPLORE -->
+      <section style="padding: 56px 0 72px 0;">
+        <p class="eyebrow reveal" data-num="03 /" style="margin: 0 0 28px 0;">Explore</p>
+        <div class="member-card reveal reveal-delay-1" style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+          <div>
+            <h2 style="margin: 0 0 8px 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: #142235;">Want to see more?</h2>
+            <p style="margin: 0; font-size: 15px; line-height: 1.75; color: #66729a;">Check out the other pages for more of the project.</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="home.html" data-transition class="btn-outline">Home</a>
+            <a href="term1.html" data-transition class="btn-solid">Term 1</a>
+            <a href="term2.html" data-transition class="btn-outline">Term 2</a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer style="background: linear-gradient(90deg, #2a225d 0%, #5a4aa3 100%); color: rgba(246,248,251,0.8); border-top: 1px solid rgba(255,255,255,0.1);">
+    <div style="max-width: 900px; margin: 0 auto; padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+      <p style="margin: 0; font-size: 13px;">
+        <span style="color: #F7F6FF; font-weight: 700;">ScatterBrains</span>
+        <span style="margin: 0 10px; color: rgba(243,244,255,0.35);">/</span>
+        <span>Games, creativity, and teamwork.</span>
+      </p>
+      <p style="margin: 0; font-size: 13px; color: rgba(243,244,255,0.62);">&copy; 2026 ScatterBrains. All rights reserved.</p>
+    </div>
+  </footer>
+  <!-- Music Player (adapted from class asset modal project, used with permission) -->
+  <div id="audio-container">
+    <audio id="song" loop preload="metadata">
+      <source id="songSource" src="Assets/valerio_audio.mp3" type="audio/mpeg">
+    </audio>
+    <div class="music-top">
+      <div class="music-disc" id="musicDisc" aria-hidden="true">&#9835;</div>
+      <div class="music-label-wrap">
+        <p class="music-kicker">Vibe station</p>
+        <p class="music-now" id="musicNow">Valerio's song</p>
+      </div>
+      <button class="audio-icon-wrapper" id="musicToggle" aria-label="Play music" title="Play / pause music" type="button">
+        <span id="musicIcon" aria-hidden="true">&#9654;</span>
+      </button>
+    </div>
+    <div class="music-controls">
+      <span class="music-volume-label" aria-hidden="true">volume</span>
+      <input id="musicVolume" class="music-volume" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Music volume">
+    </div>
+    <div class="music-picker" aria-label="Choose a song">
+      <button type="button" class="music-pick active" data-track="Assets/valerio_audio.mp3" data-name="Valerio's song">Valerio</button>
+      <button type="button" class="music-pick" data-track="Assets/Audio.mp3" data-name="Ericca's pick">Ericca</button>
+      <button type="button" class="music-pick" data-track="Assets/Audio.mp3" data-name="Ron's pick">Ron</button>
+      <button type="button" class="music-pick" data-track="Assets/Audio.mp3" data-name="Yen's pick">Yen</button>
+      <button type="button" class="music-pick" data-track="Assets/Audio.mp3" data-name="Sheena's pick">Sheena</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleMobileNav() {
+      const menu = document.getElementById('sideMenu');
+      const backdrop = document.getElementById('menuBackdrop');
+      const icon = document.getElementById('menuIcon');
+      const btn = document.querySelector('.menu-btn');
+      if (!menu || !backdrop || !icon || !btn) return;
+      const isOpen = menu.classList.toggle('open');
+      backdrop.classList.toggle('open', isOpen);
+      menu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      icon.innerHTML = isOpen
+        ? '<path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18" />'
+        : '<path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />';
+    }
+
+    // Page fade-in
+    window.addEventListener('DOMContentLoaded', () => {
+      document.body.classList.add('page-ready');
+
+      // Reveal on scroll
+      const reveals = document.querySelectorAll('.reveal');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        reveals.forEach(el => el.classList.add('visible'));
+      } else if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries, obs) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        reveals.forEach(el => observer.observe(el));
+      } else {
+        reveals.forEach(el => el.classList.add('visible'));
+      }
+
+      // Close side menu when a nav link is clicked
+      document.querySelectorAll('#sideMenu a[data-transition]').forEach(link => {
+        link.addEventListener('click', () => {
+          const menu = document.getElementById('sideMenu');
+          const backdrop = document.getElementById('menuBackdrop');
+          const btn = document.querySelector('.menu-btn');
+          const icon = document.getElementById('menuIcon');
+          if (menu) menu.classList.remove('open');
+          if (backdrop) backdrop.classList.remove('open');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+          if (menu) menu.setAttribute('aria-hidden', 'true');
+          if (icon) icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />';
+        });
+      });
+
+      // Smooth page transitions for internal links
+      document.querySelectorAll('a[data-transition]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          const href = link.getAttribute('href');
+          if (!href || href.startsWith('#') || href.startsWith('http') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          document.body.classList.add('page-leaving');
+          setTimeout(() => { window.location.href = href; }, 220);
+        });
+      });
+    });
+
+    // Handle browser back/forward cache
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) {
+        document.body.classList.remove('page-leaving');
+        document.body.classList.add('page-ready');
+      }
+      const menu = document.getElementById('sideMenu');
+      const backdrop = document.getElementById('menuBackdrop');
+      const btn = document.querySelector('.menu-btn');
+      const icon = document.getElementById('menuIcon');
+      if (menu) menu.classList.remove('open');
+      if (backdrop) backdrop.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (menu) menu.setAttribute('aria-hidden', 'true');
+      if (icon) icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />';
+    });
+
+    // Music player
+    (function () {
+      const song = document.getElementById('song');
+      const source = document.getElementById('songSource');
+      const toggle = document.getElementById('musicToggle');
+      const icon = document.getElementById('musicIcon');
+      const volume = document.getElementById('musicVolume');
+      const disc = document.getElementById('musicDisc');
+      const now = document.getElementById('musicNow');
+      const picks = Array.from(document.querySelectorAll('.music-pick'));
+      if (!song || !source || !toggle || !icon) return;
+
+      song.volume = volume ? parseFloat(volume.value) : 0.6;
+      function setState(playing) {
+        toggle.classList.toggle('playing', playing);
+        if (disc) disc.classList.toggle('playing', playing);
+        toggle.setAttribute('aria-label', playing ? 'Pause music' : 'Play music');
+        icon.innerHTML = playing ? '&#10074;&#10074;' : '&#9654;';
+      }
+      function setTrack(btn, autoplay) {
+        picks.forEach(p => p.classList.toggle('active', p === btn));
+        const track = btn.getAttribute('data-track') || '';
+        const name = btn.getAttribute('data-name') || 'Selected track';
+        if (now) now.textContent = name;
+        const current = song.getAttribute('src') || source.getAttribute('src') || '';
+        if (current !== track) {
+          song.src = track;
+          source.setAttribute('src', track);
+          song.load();
+        }
+        if (autoplay) {
+          song.play().then(() => setState(true)).catch((err) => {
+            console.error('Music play failed:', err);
+            setState(false);
+            if (now) now.textContent = name + ' (tap play to start)';
+          });
+        }
+      }
+      picks.forEach(btn => btn.addEventListener('click', () => setTrack(btn, true)));
+      if (volume) volume.addEventListener('input', () => { song.volume = parseFloat(volume.value); });
+      toggle.addEventListener('click', async () => {
+        try {
+          const currentSrc = song.getAttribute('src') || source.getAttribute('src') || '';
+          if (!currentSrc) {
+            const first = picks[0];
+            if (first) { setTrack(first, true); return; }
+          }
+          if (song.paused) {
+            await song.play();
+            setState(true);
+          } else {
+            song.pause();
+            setState(false);
+          }
+        } catch (e) {
+          console.error('Music playback failed:', e);
+          if (now && !String(now.textContent || '').includes('tap play')) {
+            now.textContent = (now.textContent || 'Track') + ' (could not play)';
+          }
+          setState(false);
+        }
+      });
+      song.addEventListener('pause', () => setState(false));
+      song.addEventListener('play', () => setState(true));
+      song.addEventListener('error', () => {
+        setState(false);
+        const src = song.getAttribute('src') || source.getAttribute('src') || '';
+        if (src && now) {
+          const active = picks.find(p => p.classList.contains('active'));
+          const name = active ? (active.getAttribute('data-name') || 'Track') : 'Track';
+          now.textContent = name + ' (file not found yet)';
+        }
+      });
+      // Preselect default track
+      const defaultTrack = (picks[0] && picks[0].getAttribute('data-track')) || 'Assets/Audio.mp3';
+      if (picks[0]) picks[0].classList.add('active');
+      song.src = defaultTrack;
+      source.setAttribute('src', defaultTrack);
+      song.load();
+      if (now) now.textContent = (picks[0] && picks[0].getAttribute('data-name')) || "Pick a person's song";
+      setState(false);
+    })();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
